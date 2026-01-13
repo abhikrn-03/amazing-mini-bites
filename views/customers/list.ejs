@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Amazing Mini Bites</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="container-fluid">
+    <ul>
+      <li><strong>🧁 Amazing Mini Bites</strong></li>
+    </ul>
+    <ul id="navMenu" class="nav-menu">
+      <li><a href="/">Home</a></li>
+      <li><a href="/customers">Customers</a></li>
+      <li><a href="/orders">Orders</a></li>
+      <li><a href="/calendar">Calendar</a></li>
+      <li><a href="/reports">Reports</a></li>
+    </ul>
+    <button id="menuToggle" class="menu-toggle" aria-label="Toggle menu" type="button">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>Customers</h1>
+      <a href="/customers/new" role="button">+ New Customer</a>
+    </div>
+
+    <div class="search-bar">
+      <form method="GET" action="/customers" id="searchForm">
+        <input 
+          type="search" 
+          name="query" 
+          id="searchInput"
+          placeholder="Search by name or phone..." 
+          value="<%= query %>"
+          aria-label="Search customers"
+          autocomplete="off"
+        >
+      </form>
+    </div>
+
+    <div id="customerContainer">
+    <% if (customers.length === 0) { %>
+      <article>
+        <p>No customers found. <a href="/customers/new">Add your first customer</a></p>
+      </article>
+    <% } else { %>
+      <div class="customer-list">
+        <% customers.forEach(customer => { %>
+          <article class="customer-card">
+            <div class="customer-info">
+              <h3><%= customer.name %></h3>
+              <p><strong>📞</strong> <%= customer.phone %></p>
+              <% if (customer.email) { %>
+                <p><strong>📧</strong> <%= customer.email %></p>
+              <% } %>
+              <% if (customer.address) { %>
+                <p><strong>📍</strong> <%= customer.address %></p>
+              <% } %>
+            </div>
+            <div class="customer-actions">
+              <a href="/customers/<%= customer._id %>" role="button" class="secondary">View Details</a>
+              <a href="/orders/new?customer=<%= customer._id %>" role="button">+ New Order</a>
+            </div>
+          </article>
+        <% }); %>
+      </div>
+    <% } %>
+    </div>
+  </main>
+
+  <footer class="container-fluid">
+    <small>© 2026 Amazing Mini Bites - Internal Admin Tool</small>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script>
+    let searchTimeout;
+    const searchInput = document.getElementById('searchInput');
+    const customerContainer = document.getElementById('customerContainer');
+    const searchForm = document.getElementById('searchForm');
+
+    // Prevent form submission on enter
+    searchForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+    });
+
+    // Live search on input
+    searchInput.addEventListener('input', (e) => {
+      clearTimeout(searchTimeout);
+      
+      const query = e.target.value.trim();
+      
+      // Debounce search by 300ms
+      searchTimeout = setTimeout(() => {
+        performSearch(query);
+      }, 300);
+    });
+
+    async function performSearch(query) {
+      try {
+        const response = await fetch(`/api/customers?query=${encodeURIComponent(query)}`);
+        
+        if (!response.ok) {
+          throw new Error('Search failed');
+        }
+        
+        const customers = await response.json();
+        updateCustomerList(customers);
+        
+        // Update URL without reload
+        const url = new URL(window.location);
+        if (query) {
+          url.searchParams.set('query', query);
+        } else {
+          url.searchParams.delete('query');
+        }
+        window.history.replaceState({}, '', url);
+        
+      } catch (err) {
+        console.error('Search error:', err);
+        showNotification('Search failed. Please try again.', 'error');
+      }
+    }
+
+    function updateCustomerList(customers) {
+      if (customers.length === 0) {
+        customerContainer.innerHTML = `
+          <article>
+            <p>No customers found. <a href="/customers/new">Add your first customer</a></p>
+          </article>
+        `;
+        return;
+      }
+
+      const customerCards = customers.map(customer => {
+        const emailHTML = customer.email ? `<p><strong>📧</strong> ${customer.email}</p>` : '';
+        const addressHTML = customer.address ? `<p><strong>📍</strong> ${customer.address}</p>` : '';
+        
+        return `
+          <article class="customer-card">
+            <div class="customer-info">
+              <h3>${customer.name}</h3>
+              <p><strong>📞</strong> ${customer.phone}</p>
+              ${emailHTML}
+              ${addressHTML}
+            </div>
+            <div class="customer-actions">
+              <a href="/customers/${customer._id}" role="button" class="secondary">View Details</a>
+              <a href="/orders/new?customer=${customer._id}" role="button">+ New Order</a>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      customerContainer.innerHTML = `<div class="customer-list">${customerCards}</div>`;
+    }
+  </script>
+</body>
+</html>

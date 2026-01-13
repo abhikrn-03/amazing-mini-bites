@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Amazing Mini Bites</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="container-fluid">
+    <ul>
+      <li><strong>🧁 Amazing Mini Bites</strong></li>
+    </ul>
+    <ul id="navMenu" class="nav-menu">
+      <li><a href="/">Home</a></li>
+      <li><a href="/customers">Customers</a></li>
+      <li><a href="/orders">Orders</a></li>
+      <li><a href="/calendar">Calendar</a></li>
+      <li><a href="/reports">Reports</a></li>
+    </ul>
+    <button id="menuToggle" class="menu-toggle" aria-label="Toggle menu" type="button">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </nav>
+
+  <main class="container">
+    <h1>Edit Customer</h1>
+
+    <form method="POST" action="/customers/<%= customer._id %>" class="mobile-form">
+      <label for="name">
+        Name *
+        <input 
+          type="text" 
+          id="name" 
+          name="name" 
+          required 
+          placeholder="Customer full name"
+          value="<%= customer.name %>"
+          autofocus
+        >
+      </label>
+
+      <label for="phone">
+        Phone *
+        <input 
+          type="tel" 
+          id="phone" 
+          name="phone" 
+          required 
+          placeholder="Phone number"
+          value="<%= customer.phone %>"
+        >
+      </label>
+
+      <label for="email">
+        Email
+        <input 
+          type="email" 
+          id="email" 
+          name="email" 
+          placeholder="customer@example.com"
+          value="<%= customer.email || '' %>"
+        >
+      </label>
+
+      <label for="address">
+        Address
+        <textarea 
+          id="address" 
+          name="address" 
+          rows="3" 
+          placeholder="Delivery address"
+        ><%= customer.address || '' %></textarea>
+      </label>
+
+      <label for="notes">
+        Notes
+        <textarea 
+          id="notes" 
+          name="notes" 
+          rows="3" 
+          placeholder="Special instructions or preferences"
+        ><%= customer.notes || '' %></textarea>
+      </label>
+
+      <fieldset>
+        <legend>Important Dates (Birthday, Anniversary, etc.)</legend>
+        <div id="importantDatesContainer">
+          <% if (customer.important_dates && customer.important_dates.length > 0) { %>
+            <% customer.important_dates.forEach((dateEntry, index) => { %>
+              <div class="important-date-entry">
+                <div class="grid">
+                  <label for="date_label_<%= index %>">
+                    Label
+                    <input 
+                      type="text" 
+                      id="date_label_<%= index %>" 
+                      name="date_labels[]" 
+                      placeholder="e.g., Birthday, Anniversary"
+                      value="<%= dateEntry.label %>"
+                    >
+                  </label>
+                  <label for="date_value_<%= index %>">
+                    Date
+                    <input 
+                      type="date" 
+                      id="date_value_<%= index %>" 
+                      name="date_values[]"
+                      value="<%= new Date(dateEntry.date).toISOString().split('T')[0] %>"
+                    >
+                  </label>
+                </div>
+                <% if (index > 0) { %>
+                  <button type="button" class="outline secondary" onclick="this.parentElement.remove()" style="margin-bottom: 1rem;">Remove</button>
+                <% } %>
+              </div>
+            <% }) %>
+          <% } else { %>
+            <div class="important-date-entry">
+              <div class="grid">
+                <label for="date_label_0">
+                  Label
+                  <input 
+                    type="text" 
+                    id="date_label_0" 
+                    name="date_labels[]" 
+                    placeholder="e.g., Birthday, Anniversary"
+                  >
+                </label>
+                <label for="date_value_0">
+                  Date
+                  <input 
+                    type="date" 
+                    id="date_value_0" 
+                    name="date_values[]"
+                  >
+                </label>
+              </div>
+            </div>
+          <% } %>
+        </div>
+        <button type="button" class="secondary" onclick="addDateField()">+ Add Another Date</button>
+      </fieldset>
+
+      <div class="form-actions">
+        <button type="submit" class="save-button">Update Customer</button>
+        <a href="/customers/<%= customer._id %>" role="button" class="secondary">Cancel</a>
+      </div>
+    </form>
+  </main>
+
+  <footer class="container-fluid">
+    <small>© 2026 Amazing Mini Bites - Internal Admin Tool</small>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script>
+    let dateFieldCount = <%= customer.important_dates ? customer.important_dates.length : 1 %>;
+    
+    function addDateField() {
+      const container = document.getElementById('importantDatesContainer');
+      const newEntry = document.createElement('div');
+      newEntry.className = 'important-date-entry';
+      newEntry.innerHTML = `
+        <div class="grid">
+          <label for="date_label_${dateFieldCount}">
+            Label
+            <input 
+              type="text" 
+              id="date_label_${dateFieldCount}" 
+              name="date_labels[]" 
+              placeholder="e.g., Birthday, Anniversary"
+            >
+          </label>
+          <label for="date_value_${dateFieldCount}">
+            Date
+            <input 
+              type="date" 
+              id="date_value_${dateFieldCount}" 
+              name="date_values[]"
+            >
+          </label>
+        </div>
+        <button type="button" class="outline secondary" onclick="this.parentElement.remove()" style="margin-bottom: 1rem;">Remove</button>
+      `;
+      container.appendChild(newEntry);
+      dateFieldCount++;
+    }
+  </script>
+</body>
+</html>

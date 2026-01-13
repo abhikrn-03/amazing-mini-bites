@@ -1,0 +1,657 @@
+/* Custom styles for Amazing Mini Bites */
+
+:root {
+  --primary: #FFB6C1;
+  --primary-hover: #FF9DB3;
+  --success: #6B8E23;
+  --warning: #A0826D;
+  --danger: #8B7355;
+  --info: #808000;
+  --off-white: #FAF9F6;
+  --baby-pink: #FFB6C1;
+  --brown: #8B7355;
+  --olive-green: #6B8E23;
+  
+  /* Override Pico.css background colors */
+  --background-color: #F0EFE9 !important;
+  --card-background-color: #FFFFFF !important;
+  --card-sectionning-background-color: #F5F5F0 !important;
+  --muted-border-color: #E5E4DC !important;
+  --color: #333333 !important;
+  --muted-color: #6B6B6B !important;
+  
+  /* Override Pico.css primary colors for buttons and links */
+  --primary: #FFB6C1 !important;
+  --primary-hover: #FF9DB3 !important;
+  --primary-focus: rgba(255, 182, 193, 0.125) !important;
+  --primary-inverse: #333333 !important;
+  
+  /* Heading colors */
+  --h1-color: #2C2416 !important;
+  --h2-color: #3D3021 !important;
+  --h3-color: #4A3D2B !important;
+}
+
+/* Force background colors */
+body {
+  background-color: #F0EFE9 !important;
+}
+
+main.container {
+  background-color: #F0EFE9 !important;
+}
+
+/* Button overrides */
+button,
+a[role="button"],
+input[type="submit"],
+input[type="button"] {
+  background-color: var(--baby-pink) !important;
+  border-color: var(--baby-pink) !important;
+  color: #333333 !important;
+}
+
+button:hover,
+a[role="button"]:hover,
+input[type="submit"]:hover,
+input[type="button"]:hover {
+  background-color: #FF9DB3 !important;
+  border-color: #FF9DB3 !important;
+}
+
+button.secondary,
+a[role="button"].secondary,
+.secondary[role="button"] {
+  background-color: var(--brown) !important;
+  border-color: var(--brown) !important;
+  color: #FFFFFF !important;
+}
+
+button.secondary:hover,
+a[role="button"].secondary:hover {
+  background-color: #6D5B45 !important;
+  border-color: #6D5B45 !important;
+}
+
+button.outline,
+a[role="button"].outline {
+  background-color: transparent !important;
+  border-color: var(--brown) !important;
+  color: var(--brown) !important;
+}
+
+/* Mobile Menu Styles */
+.menu-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: space-around;
+  width: 2rem;
+  height: 2rem;
+  background: transparent !important;
+  border: none !important;
+  cursor: pointer;
+  padding: 0;
+  z-index: 10;
+}
+
+.menu-toggle span {
+  width: 2rem;
+  height: 0.2rem;
+  background: var(--brown);
+  border-radius: 10px;
+  transition: all 0.3s linear;
+  position: relative;
+  transform-origin: 1px;
+}
+
+.menu-toggle.active span:nth-child(1) {
+  transform: rotate(45deg);
+}
+
+.menu-toggle.active span:nth-child(2) {
+  opacity: 0;
+  transform: translateX(20px);
+}
+
+.menu-toggle.active span:nth-child(3) {
+  transform: rotate(-45deg);
+}
+
+@media (max-width: 768px) {
+  .menu-toggle {
+    display: flex;
+  }
+  
+  nav.container-fluid ul.nav-menu {
+    position: fixed;
+    right: -100%;
+    top: 0;
+    flex-direction: column;
+    background-color: #FFFFFF;
+    width: 70%;
+    max-width: 300px;
+    height: 100vh;
+    padding: 4rem 2rem 2rem 2rem;
+    box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+    transition: right 0.3s ease-in-out;
+    z-index: 9;
+    margin: 0;
+  }
+  
+  nav.container-fluid ul.nav-menu.active {
+    right: 0;
+  }
+  
+  nav.container-fluid ul.nav-menu li {
+    margin: 0;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #E5E4DC;
+  }
+  
+  nav.container-fluid ul.nav-menu li:last-child {
+    border-bottom: none;
+  }
+  
+  nav.container-fluid ul.nav-menu li a {
+    font-size: 1.1rem;
+    color: var(--brown) !important;
+    display: block;
+    padding: 0.5rem 0;
+  }
+  
+  /* Overlay */
+  .menu-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 8;
+  }
+  
+  .menu-overlay.active {
+    display: block;
+  }
+}
+}
+
+button.outline:hover,
+a[role="button"].outline:hover {
+  background-color: var(--brown) !important;
+  color: #FFFFFF !important;
+}
+
+/* Navigation link colors */
+nav a {
+  color: #4A3D2B !important;
+  text-decoration: none;
+}
+
+nav a:hover {
+  color: var(--olive-green) !important;
+}
+
+nav strong {
+  color: #2C2416 !important;
+}
+
+/* Card headings */
+.card h3,
+.home-page h1,
+.home-page .lead {
+  color: #2C2416 !important;
+}
+
+.card p {
+  color: #4A3D2B !important;
+}
+
+/* All headings */
+h1, h2, h3, h4, h5, h6 {
+  color: #2C2416 !important;
+}
+
+/* Page header */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.page-header h1 {
+  margin: 0;
+}
+
+/* Search bar */
+.search-bar {
+  margin-bottom: 2rem;
+}
+
+.search-bar input[type="search"] {
+  width: 100%;
+  min-height: 44px;
+}
+
+/* Customer cards */
+.customer-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.customer-card {
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.customer-info {
+  margin-bottom: 1rem;
+}
+
+.customer-info h3 {
+  margin: 0 0 0.5rem 0;
+}
+
+.customer-info p {
+  margin: 0.25rem 0;
+}
+
+.customer-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.customer-actions a {
+  flex: 1;
+  min-width: 120px;
+  text-align: center;
+}
+
+/* Mobile-first forms */
+.mobile-form label {
+  display: block;
+  margin-bottom: 1.5rem;
+}
+
+.mobile-form input,
+.mobile-form textarea,
+.mobile-form select {
+  min-height: 44px;
+  font-size: 16px; /* Prevents zoom on iOS */
+}
+
+.mobile-form textarea {
+  min-height: 88px;
+}
+
+/* Form actions */
+.form-actions {
+  position: sticky;
+  bottom: 0;
+  background: var(--background-color);
+  padding: 1rem 0;
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 2rem;
+}
+
+.form-actions button,
+.form-actions a,
+.form-actions a[role="button"] {
+  flex: 1;
+  min-width: 120px;
+  height: 52px !important;
+  min-height: 52px !important;
+  max-height: 52px !important;
+  font-size: 1.1rem;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  box-sizing: border-box;
+}
+
+.save-button {
+  font-weight: 600;
+}
+
+/* Order items */
+.order-item {
+  padding: 1rem;
+  border: 1px solid var(--muted-border-color);
+  border-radius: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.order-item .grid {
+  margin-bottom: 0.5rem;
+}
+
+.remove-item-btn {
+  width: 100%;
+}
+
+/* Total display */
+.total-display {
+  background: var(--card-background-color);
+  padding: 1.5rem;
+  border-radius: 0.5rem;
+  text-align: center;
+  margin: 1.5rem 0;
+}
+
+.total-display h3 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+/* Orders table */
+.orders-table {
+  overflow-x: auto;
+}
+
+.orders-table table {
+  width: 100%;
+  min-width: 600px;
+}
+
+/* Order ID Link */
+.order-id-link {
+  display: inline-block;
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--olive-green) !important;
+  text-decoration: none;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+  transition: all 0.2s ease;
+}
+
+.order-id-link:hover {
+  background-color: var(--olive-green) !important;
+  color: #FFFFFF !important;
+  text-decoration: none;
+}
+
+/* Status badges */
+.badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.badge-pending {
+  background: var(--olive-green);
+  color: #fff;
+}
+
+.badge-confirmed {
+  background: #4A7C16;
+  color: #fff;
+}
+
+.badge-in-progress {
+  background: var(--baby-pink);
+  color: #333;
+}
+
+.badge-completed {
+  background: #556B2F;
+  color: #fff;
+}
+
+.badge-cancelled {
+  background: var(--brown);
+  color: #fff;
+}
+
+/* Small button */
+.small-btn {
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+}
+
+/* Button group */
+.button-group {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 2rem;
+}
+
+.button-group a {
+  flex: 1;
+  min-width: 150px;
+  text-align: center;
+}
+
+/* Home page */
+.home-page {
+  text-align: center;
+  padding: 2rem 0;
+}
+
+.home-page h1 {
+  font-size: 2.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.home-page .lead {
+  font-size: 1.25rem;
+  color: var(--muted-color);
+  margin-bottom: 3rem;
+}
+
+.home-page .grid {
+  text-align: left;
+}
+
+.card {
+  padding: 2rem;
+  border: 1px solid var(--muted-border-color);
+  border-radius: 0.5rem;
+  background: var(--card-background-color);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.card h3 {
+  margin-top: 0;
+}
+
+.card p {
+  flex: 1;
+}
+
+.card a[role="button"] {
+  margin-top: auto;
+  width: 100%;
+}
+
+/* Calendar styles */
+.calendar-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.calendar-controls h2 {
+  margin: 0;
+  flex: 1;
+  text-align: center;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+}
+
+.calendar-day-header {
+  font-weight: 600;
+  text-align: center;
+  padding: 0.5rem;
+  background: var(--card-background-color);
+  border-radius: 0.25rem;
+}
+
+.calendar-day {
+  height: 100px;
+  padding: 0.5rem;
+  border: 1px solid var(--muted-border-color);
+  border-radius: 0.25rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.calendar-day:hover {
+  background: var(--card-background-color);
+  border-color: var(--brown);
+}
+
+.calendar-day.other-month {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.calendar-day.today {
+  border-color: var(--olive-green);
+  border-width: 2px;
+  font-weight: 600;
+}
+
+.calendar-day-number {
+  font-size: 0.875rem;
+  margin-bottom: 0.25rem;
+}
+
+.calendar-day-orders {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  overflow-y: auto;
+  flex: 1;
+  max-height: 65px;
+}
+
+.order-badge {
+  font-size: 0.75rem;
+  padding: 0.15rem 0.4rem;
+  border-radius: 0.25rem;
+  background: var(--baby-pink);
+  color: #333;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.order-count {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  background: var(--olive-green);
+  color: white;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* Modal content */
+#modalContent {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.modal-order {
+  padding: 1rem;
+  border: 1px solid var(--muted-border-color);
+  border-radius: 0.5rem;
+  margin-bottom: 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.modal-order:hover {
+  background: var(--card-background-color);
+  border-color: var(--baby-pink);
+}
+
+.modal-order h4 {
+  margin: 0 0 0.5rem 0;
+}
+
+.modal-order p {
+  margin: 0.25rem 0;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .calendar-grid {
+    gap: 0.25rem;
+  }
+
+  .calendar-day {
+    height: 85px;
+    padding: 0.25rem;
+  }
+
+  .calendar-day-number {
+    font-size: 0.75rem;
+  }
+
+  .calendar-day-orders {
+    max-height: 55px;
+  }
+
+  .order-badge {
+    font-size: 0.65rem;
+    padding: 0.1rem 0.3rem;
+  }
+
+  .order-count {
+    width: 20px;
+    height: 20px;
+    font-size: 0.65rem;
+  }
+
+  .orders-table table {
+    font-size: 0.875rem;
+  }
+
+  .home-page h1 {
+    font-size: 1.75rem;
+  }
+}
+
+/* Ensure minimum tap target size */
+button,
+a[role="button"],
+input[type="submit"] {
+  min-height: 44px;
+}

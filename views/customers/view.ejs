@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Amazing Mini Bites</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="container-fluid">
+    <ul>
+      <li><strong>🧁 Amazing Mini Bites</strong></li>
+    </ul>
+    <ul id="navMenu" class="nav-menu">
+      <li><a href="/">Home</a></li>
+      <li><a href="/customers">Customers</a></li>
+      <li><a href="/orders">Orders</a></li>
+      <li><a href="/calendar">Calendar</a></li>
+      <li><a href="/reports">Reports</a></li>
+    </ul>
+    <button id="menuToggle" class="menu-toggle" aria-label="Toggle menu" type="button">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <h1><%= customer.name %></h1>
+      <div>
+        <a href="/customers/<%= customer._id %>/edit" role="button" class="secondary">Edit</a>
+        <a href="/orders/new?customer=<%= customer._id %>" role="button">+ New Order</a>
+      </div>
+    </div>
+
+    <article>
+      <h3>Contact Information</h3>
+      <p><strong>📞 Phone:</strong> <%= customer.phone %></p>
+      <% if (customer.email) { %>
+        <p><strong>📧 Email:</strong> <%= customer.email %></p>
+      <% } %>
+      <% if (customer.address) { %>
+        <p><strong>📍 Address:</strong> <%= customer.address %></p>
+      <% } %>
+      <% if (customer.notes) { %>
+        <p><strong>📝 Notes:</strong> <%= customer.notes %></p>
+      <% } %>
+      <p><small>Customer since: <%= new Date(customer.created_at).toLocaleDateString() %></small></p>
+    </article>
+
+    <% if (customer.important_dates && customer.important_dates.length > 0) { %>
+    <article>
+      <h3>Important Dates</h3>
+      <ul>
+        <% customer.important_dates.forEach(dateEntry => { %>
+          <li>
+            <strong><%= dateEntry.label %>:</strong> 
+            <%= new Date(dateEntry.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) %>
+          </li>
+        <% }) %>
+      </ul>
+    </article>
+    <% } %>
+
+    <div class="button-group">
+      <a href="/customers" role="button" class="secondary">← Back to Customers</a>
+    </div>
+  </main>
+
+  <footer class="container-fluid">
+    <small>© 2026 Amazing Mini Bites - Internal Admin Tool</small>
+  </footer>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

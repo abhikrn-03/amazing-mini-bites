@@ -1,0 +1,35 @@
+<% 
+  const body = `
+  <div class="home-page">
+    <h1>🧁 Amazing Mini Bites</h1>
+    <p class="lead">Internal Bakery Management System</p>
+    
+    <div class="grid">
+      <div class="card">
+        <h3>👥 Customers</h3>
+        <p>Manage customer information and contacts</p>
+        <a href="/customers" role="button">View Customers</a>
+      </div>
+      
+      <div class="card">
+        <h3>📦 Orders</h3>
+        <p>Create and track bakery orders</p>
+        <a href="/orders" role="button">View Orders</a>
+      </div>
+      
+      <div class="card">
+        <h3>📅 Calendar</h3>
+        <p>View delivery schedule by date</p>
+        <a href="/calendar" role="button">Open Calendar</a>
+      </div>
+
+      <div class="card">
+        <h3>💰 Reports</h3>
+        <p>Track costs, revenue, and profits</p>
+        <a href="/reports" role="button">View Reports</a>
+      </div>
+    </div>
+  </div>
+  `;
+%>
+<%- include('layout', { title, body }) %>

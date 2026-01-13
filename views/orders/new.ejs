@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Amazing Mini Bites</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="container-fluid">
+    <ul>
+      <li><strong>🧁 Amazing Mini Bites</strong></li>
+    </ul>
+    <ul id="navMenu" class="nav-menu">
+      <li><a href="/">Home</a></li>
+      <li><a href="/customers">Customers</a></li>
+      <li><a href="/orders">Orders</a></li>
+      <li><a href="/calendar">Calendar</a></li>
+      <li><a href="/reports">Reports</a></li>
+    </ul>
+    <button id="menuToggle" class="menu-toggle" aria-label="Toggle menu" type="button">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </nav>
+
+  <main class="container">
+    <h1>New Order</h1>
+
+    <form method="POST" action="/orders" class="mobile-form" id="orderForm">
+      <label for="customer_id">
+        Customer *
+        <select id="customer_id" name="customer_id" required>
+          <option value="">Select a customer...</option>
+          <% customers.forEach(customer => { %>
+            <option value="<%= customer._id %>" <%= selectedCustomer == customer._id ? 'selected' : '' %>>
+              <%= customer.name %> - <%= customer.phone %>
+            </option>
+          <% }); %>
+        </select>
+      </label>
+
+      <% if (customers.length === 0) { %>
+        <article>
+          <p>No customers available. <a href="/customers/new">Add a customer first</a></p>
+        </article>
+      <% } %>
+
+      <label for="delivery_date">
+        Delivery Date & Time *
+        <input 
+          type="datetime-local" 
+          id="delivery_date" 
+          name="delivery_date" 
+          required
+        >
+      </label>
+
+      <fieldset>
+        <legend>Order Items</legend>
+        <div id="items-container">
+          <div class="order-item">
+            <div class="grid">
+              <label>
+                Item Name *
+                <input type="text" class="item-name" placeholder="Chocolate cupcake" required>
+              </label>
+              <label>
+                Qty *
+                <input type="number" class="item-qty" min="1" value="1" required>
+              </label>
+              <label>
+                Price *
+                <input type="number" class="item-price" min="0" step="0.01" placeholder="5.00" required>
+              </label>
+            </div>
+          </div>
+        </div>
+        <button type="button" id="addItemBtn" class="secondary">+ Add Another Item</button>
+      </fieldset>
+
+      <label for="notes">
+        Notes
+        <textarea id="notes" name="notes" rows="3" placeholder="Special instructions"></textarea>
+      </label>
+
+      <label for="status">
+        Status
+        <select id="status" name="status">
+          <option value="pending">Pending</option>
+          <option value="confirmed">Confirmed</option>
+          <option value="in-progress">In Progress</option>
+          <option value="completed">Completed</option>
+        </select>
+      </label>
+
+      <div class="total-display">
+        <h3>Total: ₹<span id="totalAmount">0.00</span></h3>
+      </div>
+
+      <input type="hidden" name="items" id="itemsData">
+
+      <div class="form-actions">
+        <button type="submit" class="save-button">Create Order</button>
+        <a href="/orders" role="button" class="secondary">Cancel</a>
+      </div>
+    </form>
+  </main>
+
+  <footer class="container-fluid">
+    <small>© 2026 Amazing Mini Bites - Internal Admin Tool</small>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script>
+    // Order form logic
+    const itemsContainer = document.getElementById('items-container');
+    const addItemBtn = document.getElementById('addItemBtn');
+    const totalAmountSpan = document.getElementById('totalAmount');
+    const itemsDataInput = document.getElementById('itemsData');
+    const orderForm = document.getElementById('orderForm');
+
+    function calculateTotal() {
+      let total = 0;
+      document.querySelectorAll('.order-item').forEach(item => {
+        const qty = parseFloat(item.querySelector('.item-qty').value) || 0;
+        const price = parseFloat(item.querySelector('.item-price').value) || 0;
+        total += qty * price;
+      });
+      totalAmountSpan.textContent = total.toFixed(2);
+    }
+
+    addItemBtn.addEventListener('click', () => {
+      const newItem = document.createElement('div');
+      newItem.className = 'order-item';
+      newItem.innerHTML = `
+        <div class="grid">
+          <label>
+            Item Name *
+            <input type="text" class="item-name" placeholder="Item name" required>
+          </label>
+          <label>
+            Qty *
+            <input type="number" class="item-qty" min="1" value="1" required>
+          </label>
+          <label>
+            Price *
+            <input type="number" class="item-price" min="0" step="0.01" placeholder="0.00" required>
+          </label>
+        </div>
+        <button type="button" class="remove-item-btn secondary small-btn">Remove</button>
+      `;
+      itemsContainer.appendChild(newItem);
+
+      newItem.querySelector('.remove-item-btn').addEventListener('click', () => {
+        newItem.remove();
+        calculateTotal();
+      });
+
+      newItem.querySelectorAll('.item-qty, .item-price').forEach(input => {
+        input.addEventListener('input', calculateTotal);
+      });
+    });
+
+    itemsContainer.addEventListener('input', calculateTotal);
+
+    orderForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      const items = [];
+      document.querySelectorAll('.order-item').forEach(item => {
+        items.push({
+          name: item.querySelector('.item-name').value,
+          qty: parseInt(item.querySelector('.item-qty').value),
+          price: parseFloat(item.querySelector('.item-price').value)
+        });
+      });
+
+      itemsDataInput.value = JSON.stringify(items);
+      orderForm.submit();
+    });
+
+    // Set default delivery date to tomorrow at 10 AM
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    tomorrow.setHours(10, 0, 0, 0);
+    document.getElementById('delivery_date').value = tomorrow.toISOString().slice(0, 16);
+  </script>
+</body>
+</html>

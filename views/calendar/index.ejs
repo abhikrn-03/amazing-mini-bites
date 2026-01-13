@@ -1,0 +1,28 @@
+<% 
+  const body = `
+  <h1>📅 Delivery Calendar</h1>
+
+  <div class="calendar-controls">
+    <button id="prevMonth" class="secondary">← Previous</button>
+    <h2 id="currentMonth"></h2>
+    <button id="nextMonth" class="secondary">Next →</button>
+  </div>
+
+  <div id="calendarGrid" class="calendar-grid"></div>
+
+  <!-- Order Details Modal -->
+  <dialog id="orderModal">
+    <article>
+      <header>
+        <button aria-label="Close" rel="prev" id="closeModal"></button>
+        <h3 id="modalTitle">Orders</h3>
+      </header>
+      <div id="modalContent"></div>
+    </article>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/dayjs@1/dayjs.min.js"></script>
+  <script src="/js/calendar.js"></script>
+  `;
+%>
+<%- include('../layout', { title, body }) %>

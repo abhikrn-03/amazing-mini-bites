@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Amazing Mini Bites</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="container-fluid">
+    <ul>
+      <li><strong>🧁 Amazing Mini Bites</strong></li>
+    </ul>
+    <ul id="navMenu" class="nav-menu">
+      <li><a href="/">Home</a></li>
+      <li><a href="/customers">Customers</a></li>
+      <li><a href="/orders">Orders</a></li>
+      <li><a href="/calendar">Calendar</a></li>
+      <li><a href="/reports">Reports</a></li>
+    </ul>
+    <button id="menuToggle" class="menu-toggle" aria-label="Toggle menu" type="button">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>Order #<%= order._id.toString().slice(-6) %></h1>
+      <div>
+        <a href="/orders/<%= order._id %>/edit" role="button" class="secondary">Edit</a>
+        <span class="badge badge-<%= order.status %>"><%= order.status %></span>
+      </div>
+    </div>
+
+    <article>
+      <h3>Customer Information</h3>
+      <p><strong>Name:</strong> <%= order.customer_id.name %></p>
+      <p><strong>Phone:</strong> <%= order.customer_id.phone %></p>
+      <% if (order.customer_id.email) { %>
+        <p><strong>Email:</strong> <%= order.customer_id.email %></p>
+      <% } %>
+      <% if (order.customer_id.address) { %>
+        <p><strong>Address:</strong> <%= order.customer_id.address %></p>
+      <% } %>
+    </article>
+
+    <article>
+      <h3>Order Details</h3>
+      <% 
+        const deliveryDate = new Date(order.delivery_date);
+        const createdDate = new Date(order.created_at);
+        const formatDateShort = (date) => {
+          const day = String(date.getDate()).padStart(2, '0');
+          const month = String(date.getMonth() + 1).padStart(2, '0');
+          const year = String(date.getFullYear()).slice(-2);
+          const hours = date.getHours();
+          const minutes = String(date.getMinutes()).padStart(2, '0');
+          const ampm = hours >= 12 ? 'PM' : 'AM';
+          const displayHours = hours % 12 || 12;
+          return `${day}${month}${year} ${displayHours}:${minutes} ${ampm}`;
+        };
+      %>
+      <p><strong>Delivery Date:</strong> <%= formatDateShort(deliveryDate) %></p>
+      <p><strong>Created:</strong> <%= formatDateShort(createdDate) %></p>
+      
+      <h4>Items</h4>
+      <table>
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Quantity</th>
+            <th>Price</th>
+            <th>Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% order.items.forEach(item => { %>
+            <tr>
+              <td><%= item.name %></td>
+              <td><%= item.qty %></td>
+              <td>₹<%= item.price.toFixed(2) %></td>
+              <td>₹<%= (item.qty * item.price).toFixed(2) %></td>
+            </tr>
+          <% }); %>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="3"><strong>Total</strong></td>
+            <td><strong>₹<%= order.total_amount.toFixed(2) %></strong></td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <% if (order.notes) { %>
+        <p><strong>Notes:</strong> <%= order.notes %></p>
+      <% } %>
+    </article>
+
+    <article>
+      <h3>Cost & Profit</h3>
+      <form id="costForm" style="margin-bottom: 1.5rem;">
+        <label for="costAmount">
+          Order Cost (₹)
+          <input 
+            type="number" 
+            id="costAmount" 
+            name="cost_amount" 
+            step="0.01" 
+            min="0"
+            placeholder="Enter production cost"
+            value="<%= order.cost_amount !== null ? order.cost_amount.toFixed(2) : '' %>"
+          >
+        </label>
+        <button type="submit">Update Cost</button>
+      </form>
+
+      <div id="profitDisplay">
+        <% if (order.cost_amount !== null && order.profit_amount !== null) { %>
+          <p><strong>Cost:</strong> ₹<%= order.cost_amount.toFixed(2) %></p>
+          <p><strong>Revenue:</strong> ₹<%= order.total_amount.toFixed(2) %></p>
+          <p style="font-size: 1.2rem;">
+            <strong>Profit:</strong> 
+            <span style="color: <%= order.profit_amount >= 0 ? 'var(--olive-green)' : 'var(--brown)' %>;">
+              ₹<%= order.profit_amount.toFixed(2) %>
+            </span>
+          </p>
+        <% } else { %>
+          <p><em>Add cost to calculate profit</em></p>
+        <% } %>
+      </div>
+    </article>
+
+    <article>
+      <h3>Update Status</h3>
+      <form id="statusForm">
+        <select id="statusSelect" name="status">
+          <option value="pending" <%= order.status === 'pending' ? 'selected' : '' %>>Pending</option>
+          <option value="confirmed" <%= order.status === 'confirmed' ? 'selected' : '' %>>Confirmed</option>
+          <option value="in-progress" <%= order.status === 'in-progress' ? 'selected' : '' %>>In Progress</option>
+          <option value="completed" <%= order.status === 'completed' ? 'selected' : '' %>>Completed</option>
+          <option value="cancelled" <%= order.status === 'cancelled' ? 'selected' : '' %>>Cancelled</option>
+        </select>
+        <button type="submit">Update Status</button>
+      </form>
+    </article>
+
+    <div class="button-group">
+      <a href="/orders" role="button" class="secondary">← Back to Orders</a>
+      <a href="/customers/<%= order.customer_id._id %>" role="button" class="secondary">View Customer</a>
+    </div>
+  </main>
+
+  <footer class="container-fluid">
+    <small>© 2026 Amazing Mini Bites - Internal Admin Tool</small>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script>
+    // Cost form handler
+    document.getElementById('costForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const costAmount = document.getElementById('costAmount').value;
+      
+      if (!costAmount || parseFloat(costAmount) < 0) {
+        alert('Please enter a valid cost amount');
+        return;
+      }
+      
+      try {
+        const response = await fetch('/orders/<%= order._id %>/cost', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ cost_amount: parseFloat(costAmount) })
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          showNotification('Cost updated successfully', 'success');
+          
+          // Update profit display
+          const profitColor = data.profit_amount >= 0 ? 'var(--olive-green)' : 'var(--brown)';
+          document.getElementById('profitDisplay').innerHTML = `
+            <p><strong>Cost:</strong> ₹${data.cost_amount.toFixed(2)}</p>
+            <p><strong>Revenue:</strong> ₹<%= order.total_amount.toFixed(2) %></p>
+            <p style="font-size: 1.2rem;">
+              <strong>Profit:</strong> 
+              <span style="color: ${profitColor};">
+                ₹${data.profit_amount.toFixed(2)}
+              </span>
+            </p>
+          `;
+        } else {
+          alert('Error updating cost');
+        }
+      } catch (err) {
+        console.error('Error:', err);
+        alert('Error updating cost');
+      }
+    });
+
+    // Status form handler
+    document.getElementById('statusForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const status = document.getElementById('statusSelect').value;
+      
+      try {
+        const response = await fetch('/orders/<%= order._id %>/status', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status })
+        });
+        
+        if (response.ok) {
+          location.reload();
+        } else {
+          alert('Error updating status');
+        }
+      } catch (err) {
+        console.error('Error:', err);
+        alert('Error updating status');
+      }
+    });
+  </script>
+</body>
+</html>

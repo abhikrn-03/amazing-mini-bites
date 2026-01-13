@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Amazing Mini Bites</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <nav class="container-fluid">
+    <ul>
+      <li><strong>🧁 Amazing Mini Bites</strong></li>
+    </ul>
+    <ul id="navMenu" class="nav-menu">
+      <li><a href="/">Home</a></li>
+      <li><a href="/customers">Customers</a></li>
+      <li><a href="/orders">Orders</a></li>
+      <li><a href="/calendar">Calendar</a></li>
+      <li><a href="/reports">Reports</a></li>
+    </ul>
+    <button id="menuToggle" class="menu-toggle" aria-label="Toggle menu" type="button">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </nav>
+
+  <main class="container">
+    <h1>Financial Reports</h1>
+
+    <div class="report-filters" style="margin-bottom: 2rem;">
+      <form method="GET" action="/reports" id="reportForm" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: end;">
+        <label style="flex: 1; min-width: 150px;">
+          Period
+          <select name="period" id="periodSelect">
+            <option value="week" <%= period === 'week' ? 'selected' : '' %>>Last 7 Days</option>
+            <option value="month" <%= period === 'month' ? 'selected' : '' %>>This Month</option>
+            <option value="year" <%= period === 'year' ? 'selected' : '' %>>This Year</option>
+            <option value="custom" <%= period === 'custom' ? 'selected' : '' %>>Custom Range</option>
+          </select>
+        </label>
+        
+        <div id="customDateRange" style="display: <%= period === 'custom' ? 'flex' : 'none' %>; gap: 1rem; flex-wrap: wrap;">
+          <label style="flex: 1; min-width: 150px;">
+            Start Date
+            <input type="date" name="startDate" id="startDate" value="<%= startDate %>">
+          </label>
+          <label style="flex: 1; min-width: 150px;">
+            End Date
+            <input type="date" name="endDate" id="endDate" value="<%= endDate %>">
+          </label>
+        </div>
+        
+        <button type="submit">Apply</button>
+      </form>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+      <article style="text-align: center; padding: 1.5rem;">
+        <h4 style="margin: 0 0 0.5rem 0; color: var(--olive-green);">Total Revenue</h4>
+        <p style="font-size: 1.8rem; font-weight: bold; margin: 0;">₹<%= stats.totalRevenue.toFixed(2) %></p>
+        <small><%= stats.orderCount %> orders</small>
+      </article>
+
+      <article style="text-align: center; padding: 1.5rem;">
+        <h4 style="margin: 0 0 0.5rem 0; color: var(--brown);">Total Cost</h4>
+        <p style="font-size: 1.8rem; font-weight: bold; margin: 0;">₹<%= stats.totalCost.toFixed(2) %></p>
+        <small><%= stats.ordersWithCost %> orders with cost</small>
+      </article>
+
+      <article style="text-align: center; padding: 1.5rem;">
+        <h4 style="margin: 0 0 0.5rem 0; color: <%= stats.totalProfit >= 0 ? 'var(--olive-green)' : 'var(--brown)' %>;">Total Profit</h4>
+        <p style="font-size: 1.8rem; font-weight: bold; margin: 0; color: <%= stats.totalProfit >= 0 ? 'var(--olive-green)' : 'var(--brown)' %>;">
+          ₹<%= stats.totalProfit.toFixed(2) %>
+        </p>
+        <small>Margin: <%= stats.profitMargin %>%</small>
+      </article>
+    </div>
+
+    <!-- Charts -->
+    <article style="margin-bottom: 2rem;">
+      <h3>Revenue, Cost & Profit Trends</h3>
+      <canvas id="trendsChart" style="max-height: 400px;"></canvas>
+    </article>
+
+    <article>
+      <h3>Comparison Chart</h3>
+      <canvas id="comparisonChart" style="max-height: 350px;"></canvas>
+    </article>
+  </main>
+
+  <footer class="container-fluid">
+    <small>© 2026 Amazing Mini Bites - Internal Admin Tool</small>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script>
+    // Handle period selection change
+    const periodSelect = document.getElementById('periodSelect');
+    const customDateRange = document.getElementById('customDateRange');
+    const startDateInput = document.getElementById('startDate');
+    const endDateInput = document.getElementById('endDate');
+    
+    periodSelect.addEventListener('change', function() {
+      if (this.value === 'custom') {
+        customDateRange.style.display = 'flex';
+        startDateInput.required = true;
+        endDateInput.required = true;
+      } else {
+        customDateRange.style.display = 'none';
+        startDateInput.required = false;
+        endDateInput.required = false;
+      }
+    });
+    
+    const timeSeriesData = <%- timeSeriesData %>;
+    
+    // Extract data for charts
+    const labels = timeSeriesData.map(d => d._id);
+    const revenue = timeSeriesData.map(d => d.revenue);
+    const cost = timeSeriesData.map(d => d.cost);
+    const profit = timeSeriesData.map(d => d.profit);
+
+    // Line chart for trends
+    const trendsCtx = document.getElementById('trendsChart').getContext('2d');
+    new Chart(trendsCtx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: 'Revenue',
+            data: revenue,
+            borderColor: '#6B8E23',
+            backgroundColor: 'rgba(107, 142, 35, 0.1)',
+            tension: 0.4,
+            fill: true
+          },
+          {
+            label: 'Cost',
+            data: cost,
+            borderColor: '#8B7355',
+            backgroundColor: 'rgba(139, 115, 85, 0.1)',
+            tension: 0.4,
+            fill: true
+          },
+          {
+            label: 'Profit',
+            data: profit,
+            borderColor: '#FFB6C1',
+            backgroundColor: 'rgba(255, 182, 193, 0.1)',
+            tension: 0.4,
+            fill: true
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+          legend: {
+            position: 'top'
+          },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                return context.dataset.label + ': ₹' + context.parsed.y.toFixed(2);
+              }
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              callback: function(value) {
+                return '₹' + value.toFixed(0);
+              }
+            }
+          }
+        }
+      }
+    });
+
+    // Bar chart for comparison
+    const comparisonCtx = document.getElementById('comparisonChart').getContext('2d');
+    new Chart(comparisonCtx, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: 'Revenue',
+            data: revenue,
+            backgroundColor: '#6B8E23'
+          },
+          {
+            label: 'Cost',
+            data: cost,
+            backgroundColor: '#8B7355'
+          },
+          {
+            label: 'Profit',
+            data: profit,
+            backgroundColor: '#FFB6C1'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+          legend: {
+            position: 'top'
+          },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                return context.dataset.label + ': ₹' + context.parsed.y.toFixed(2);
+              }
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              callback: function(value) {
+                return '₹' + value.toFixed(0);
+              }
+            }
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
