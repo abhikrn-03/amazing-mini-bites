@@ -30,7 +30,10 @@
   <main class="container">
     <div class="page-header">
       <h1>Orders</h1>
-      <a href="/orders/new" role="button">+ New Order</a>
+      <div class="button-group" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        <button id="exportBtn" class="secondary" title="Export to CSV">📥 Export CSV</button>
+        <a href="/orders/new" role="button">+ New Order</a>
+      </div>
     </div>
 
     <% if (orders.length === 0) { %>
@@ -82,5 +85,104 @@
   </footer>
 
   <script src="/js/main.js"></script>
+  <script>
+    // Export orders to CSV
+    document.getElementById('exportBtn').addEventListener('click', async function() {
+      try {
+        // Fetch all orders with full details
+        const response = await fetch('/api/orders');
+        if (!response.ok) throw new Error('Failed to fetch orders');
+        
+        const orders = await response.json();
+        
+        if (orders.length === 0) {
+          alert('No orders to export');
+          return;
+        }
+
+        // Prepare CSV headers
+        const headers = [
+          'Order ID',
+          'Customer Name',
+          'Customer Phone',
+          'Delivery Date',
+          'Delivery Location',
+          'Items',
+          'Quantity',
+          'Total Amount',
+          'Cost Amount',
+          'Profit Amount',
+          'Status',
+          'Notes',
+          'Created At'
+        ];
+
+        const csvRows = [headers.join(',')];
+
+        // Process each order
+        orders.forEach(order => {
+          // Format delivery date
+          const deliveryDate = new Date(order.delivery_date).toLocaleString('en-IN');
+          const createdDate = new Date(order.created_at).toLocaleString('en-IN');
+          
+          // Format items list
+          const itemsList = order.items.map(item => 
+            `${item.item_name} (${item.quantity}x₹${item.price})`
+          ).join('; ');
+          
+          // Calculate total quantity
+          const totalQty = order.items.reduce((sum, item) => sum + item.quantity, 0);
+          
+          // Escape CSV fields
+          const escapeCSV = (field) => {
+            if (field === null || field === undefined) return '';
+            const str = String(field);
+            if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+              return `"${str.replace(/"/g, '""')}"`;
+            }
+            return str;
+          };
+
+          const row = [
+            order.id,
+            escapeCSV(order.customer_name),
+            escapeCSV(order.customer_phone),
+            escapeCSV(deliveryDate),
+            escapeCSV(order.delivery_location),
+            escapeCSV(itemsList),
+            totalQty,
+            order.total_amount.toFixed(2),
+            order.cost_amount !== null ? order.cost_amount.toFixed(2) : '',
+            order.profit_amount !== null ? order.profit_amount.toFixed(2) : '',
+            order.status,
+            escapeCSV(order.notes || ''),
+            escapeCSV(createdDate)
+          ];
+
+          csvRows.push(row.join(','));
+        });
+
+        // Create CSV content
+        const csvContent = csvRows.join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        
+        const filename = `orders_${new Date().toISOString().split('T')[0]}.csv`;
+        link.setAttribute('href', url);
+        link.setAttribute('download', filename);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        
+        console.log(`✅ Exported ${orders.length} orders to CSV`);
+      } catch (error) {
+        console.error('Export error:', error);
+        alert('Failed to export orders. Please try again.');
+      }
+    });
+  </script>
 </body>
 </html>
