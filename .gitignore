@@ -3,3 +3,8 @@ node_modules/
 .DS_Store
 *.log
 .vscode/
+
+# SQLite database files
+*.db
+*.db-shm
+*.db-wal

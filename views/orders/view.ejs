@@ -28,22 +28,22 @@
 
   <main class="container">
     <div class="page-header">
-      <h1>Order #<%= order._id.toString().slice(-6) %></h1>
+      <h1>Order #<%= order.id %></h1>
       <div>
-        <a href="/orders/<%= order._id %>/edit" role="button" class="secondary">Edit</a>
+        <a href="/orders/<%= order.id %>/edit" role="button" class="secondary">Edit</a>
         <span class="badge badge-<%= order.status %>"><%= order.status %></span>
       </div>
     </div>
 
     <article>
       <h3>Customer Information</h3>
-      <p><strong>Name:</strong> <%= order.customer_id.name %></p>
-      <p><strong>Phone:</strong> <%= order.customer_id.phone %></p>
-      <% if (order.customer_id.email) { %>
-        <p><strong>Email:</strong> <%= order.customer_id.email %></p>
+      <p><strong>Name:</strong> <%= order.customer_name %></p>
+      <p><strong>Phone:</strong> <%= order.customer_phone %></p>
+      <% if (order.customer_email) { %>
+        <p><strong>Email:</strong> <%= order.customer_email %></p>
       <% } %>
-      <% if (order.customer_id.address) { %>
-        <p><strong>Address:</strong> <%= order.customer_id.address %></p>
+      <% if (order.customer_address) { %>
+        <p><strong>Address:</strong> <%= order.customer_address %></p>
       <% } %>
     </article>
 
@@ -64,6 +64,7 @@
         };
       %>
       <p><strong>Delivery Date:</strong> <%= formatDateShort(deliveryDate) %></p>
+      <p><strong>Delivery Location:</strong> <%= order.delivery_location %></p>
       <p><strong>Created:</strong> <%= formatDateShort(createdDate) %></p>
       
       <h4>Items</h4>
@@ -79,10 +80,10 @@
         <tbody>
           <% order.items.forEach(item => { %>
             <tr>
-              <td><%= item.name %></td>
-              <td><%= item.qty %></td>
+              <td><%= item.item_name %></td>
+              <td><%= item.quantity %></td>
               <td>₹<%= item.price.toFixed(2) %></td>
-              <td>₹<%= (item.qty * item.price).toFixed(2) %></td>
+              <td>₹<%= (item.quantity * item.price).toFixed(2) %></td>
             </tr>
           <% }); %>
         </tbody>
@@ -149,7 +150,7 @@
 
     <div class="button-group">
       <a href="/orders" role="button" class="secondary">← Back to Orders</a>
-      <a href="/customers/<%= order.customer_id._id %>" role="button" class="secondary">View Customer</a>
+      <a href="/customers/<%= order.customer_id %>" role="button" class="secondary">View Customer</a>
     </div>
   </main>
 
@@ -170,7 +171,7 @@
       }
       
       try {
-        const response = await fetch('/orders/<%= order._id %>/cost', {
+        const response = await fetch('/orders/<%= order.id %>/cost', {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ cost_amount: parseFloat(costAmount) })
@@ -207,7 +208,7 @@
       const status = document.getElementById('statusSelect').value;
       
       try {
-        const response = await fetch('/orders/<%= order._id %>/status', {
+        const response = await fetch('/orders/<%= order.id %>/status', {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ status })

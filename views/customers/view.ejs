@@ -30,8 +30,8 @@
     <div class="page-header">
       <h1><%= customer.name %></h1>
       <div>
-        <a href="/customers/<%= customer._id %>/edit" role="button" class="secondary">Edit</a>
-        <a href="/orders/new?customer=<%= customer._id %>" role="button">+ New Order</a>
+        <a href="/customers/<%= customer.id %>/edit" role="button" class="secondary">Edit</a>
+        <a href="/orders/new?customer=<%= customer.id %>" role="button">+ New Order</a>
       </div>
     </div>
 
@@ -56,7 +56,7 @@
       <ul>
         <% customer.important_dates.forEach(dateEntry => { %>
           <li>
-            <strong><%= dateEntry.label %>:</strong> 
+            <strong><%= dateEntry.occasion %>:</strong> 
             <%= new Date(dateEntry.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) %>
           </li>
         <% }) %>

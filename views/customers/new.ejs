@@ -88,12 +88,12 @@
         <div id="importantDatesContainer">
           <div class="important-date-entry">
             <div class="grid">
-              <label for="date_label_0">
-                Label
+              <label for="date_occasion_0">
+                Occasion
                 <input 
                   type="text" 
-                  id="date_label_0" 
-                  name="date_labels[]" 
+                  id="date_occasion_0" 
+                  name="date_occasions[]" 
                   placeholder="e.g., Birthday, Anniversary"
                 >
               </label>
@@ -132,12 +132,12 @@
       newEntry.className = 'important-date-entry';
       newEntry.innerHTML = `
         <div class="grid">
-          <label for="date_label_${dateFieldCount}">
-            Label
+          <label for="date_occasion_${dateFieldCount}">
+            Occasion
             <input 
               type="text" 
-              id="date_label_${dateFieldCount}" 
-              name="date_labels[]" 
+              id="date_occasion_${dateFieldCount}" 
+              name="date_occasions[]" 
               placeholder="e.g., Birthday, Anniversary"
             >
           </label>

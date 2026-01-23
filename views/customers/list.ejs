@@ -66,8 +66,8 @@
               <% } %>
             </div>
             <div class="customer-actions">
-              <a href="/customers/<%= customer._id %>" role="button" class="secondary">View Details</a>
-              <a href="/orders/new?customer=<%= customer._id %>" role="button">+ New Order</a>
+              <a href="/customers/<%= customer.id %>" role="button" class="secondary">View Details</a>
+              <a href="/orders/new?customer=<%= customer.id %>" role="button">+ New Order</a>
             </div>
           </article>
         <% }); %>
@@ -153,8 +153,8 @@
               ${addressHTML}
             </div>
             <div class="customer-actions">
-              <a href="/customers/${customer._id}" role="button" class="secondary">View Details</a>
-              <a href="/orders/new?customer=${customer._id}" role="button">+ New Order</a>
+              <a href="/customers/${customer.id}" role="button" class="secondary">View Details</a>
+              <a href="/orders/new?customer=${customer.id}" role="button">+ New Order</a>
             </div>
           </article>
         `;

@@ -29,13 +29,13 @@
   <main class="container">
     <h1>Edit Order</h1>
 
-    <form method="POST" action="/orders/<%= order._id %>" class="mobile-form" id="orderForm">
+    <form method="POST" action="/orders/<%= order.id %>" class="mobile-form" id="orderForm">
       <label for="customer_id">
         Customer *
         <select id="customer_id" name="customer_id" required>
           <option value="">Select a customer...</option>
           <% customers.forEach(customer => { %>
-            <option value="<%= customer._id %>" <%= order.customer_id._id.toString() === customer._id.toString() ? 'selected' : '' %>>
+            <option value="<%= customer.id %>" <%= order.customer_id === customer.id ? 'selected' : '' %>>
               <%= customer.name %> - <%= customer.phone %>
             </option>
           <% }); %>
@@ -53,6 +53,18 @@
         >
       </label>
 
+      <label for="delivery_location">
+        Delivery Location *
+        <input 
+          type="text" 
+          id="delivery_location" 
+          name="delivery_location" 
+          placeholder="Home Delivery, Office, etc."
+          required
+          value="<%= order.delivery_location %>"
+        >
+      </label>
+
       <fieldset>
         <legend>Order Items</legend>
         <div id="items-container">
@@ -61,11 +73,11 @@
               <div class="grid">
                 <label>
                   Item Name *
-                  <input type="text" class="item-name" placeholder="Chocolate cupcake" required value="<%= item.name %>">
+                  <input type="text" class="item-name" placeholder="Chocolate cupcake" required value="<%= item.item_name %>">
                 </label>
                 <label>
                   Qty *
-                  <input type="number" class="item-qty" min="1" value="<%= item.qty %>" required>
+                  <input type="number" class="item-qty" min="1" value="<%= item.quantity %>" required>
                 </label>
                 <label>
                   Price *
@@ -104,7 +116,7 @@
 
       <div class="form-actions">
         <button type="submit" class="save-button">Update Order</button>
-        <a href="/orders/<%= order._id %>" role="button" class="secondary">Cancel</a>
+        <a href="/orders/<%= order.id %>" role="button" class="secondary">Cancel</a>
       </div>
     </form>
   </main>
@@ -184,7 +196,7 @@
       document.querySelectorAll('.order-item').forEach(item => {
         items.push({
           name: item.querySelector('.item-name').value,
-          qty: parseInt(item.querySelector('.item-qty').value),
+          quantity: parseInt(item.querySelector('.item-qty').value),
           price: parseFloat(item.querySelector('.item-price').value)
         });
       });

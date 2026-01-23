@@ -1,7 +1,7 @@
-require('dotenv').config();
 const express = require('express');
-const mongoose = require('mongoose');
 const path = require('path');
+const { BackupManager, closeConnections } = require('./models/database');
+const DatabaseHealth = require('./models/DatabaseHealth');
 
 // Unhandled rejection handler
 process.on('unhandledRejection', (reason, promise) => {
@@ -25,14 +25,18 @@ app.use(express.static(path.join(__dirname, 'public')));
 // View engine setup
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
+// Disable view caching in development
+if (process.env.NODE_ENV !== 'production') {
+  app.set('view cache', false);
+}
 
-// MongoDB connection
-mongoose.connect(process.env.MONGODB_URI)
-  .then(() => console.log('✅ Connected to MongoDB Atlas'))
-  .catch(err => {
-    console.error('❌ MongoDB connection error:', err.message);
-    console.log('⚠️  Server will continue without database connection');
-  });
+// Database startup health check
+console.log('🔍 Performing database startup check...');
+const startupCheck = BackupManager.performStartupCheck();
+if (!startupCheck.success) {
+  console.error('❌ Database startup check failed:', startupCheck.error);
+  console.log('⚠️  Please check your database files');
+}
 
 // Routes
 app.use('/customers', require('./routes/customers'));
@@ -40,6 +44,18 @@ app.use('/orders', require('./routes/orders'));
 app.use('/calendar', require('./routes/calendar'));
 app.use('/reports', require('./routes/reports'));
 app.use('/api', require('./routes/api'));
+
+// Database health endpoint
+app.get('/api/health/db', (req, res) => {
+  const health = DatabaseHealth.getHealth();
+  res.json(health);
+});
+
+// Backup endpoint
+app.post('/api/health/backup', (req, res) => {
+  const result = DatabaseHealth.performBackup();
+  res.json(result);
+});
 
 // Home route
 app.get('/', (req, res) => {
@@ -73,16 +89,16 @@ server.on('error', (error) => {
 });
 
 // Handle graceful shutdown
-const shutdown = async () => {
+const shutdown = () => {
   console.log('\n👋 Shutting down gracefully...');
   server.close(() => {
     console.log('✅ Server closed');
   });
   try {
-    await mongoose.connection.close();
-    console.log('✅ MongoDB connection closed');
+    closeConnections();
+    console.log('✅ Database connections closed');
   } catch (err) {
-    console.error('Error closing MongoDB:', err);
+    console.error('Error closing database:', err);
   }
   process.exit(0);
 };

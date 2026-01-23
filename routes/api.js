@@ -4,21 +4,10 @@ const Customer = require('../models/Customer');
 const Order = require('../models/Order');
 
 // Get customers (with search)
-router.get('/customers', async (req, res) => {
+router.get('/customers', (req, res) => {
   try {
     const query = req.query.query || '';
-    let customers;
-
-    if (query) {
-      customers = await Customer.find({
-        $or: [
-          { name: { $regex: query, $options: 'i' } },
-          { phone: { $regex: query, $options: 'i' } }
-        ]
-      }).sort({ name: 1 });
-    } else {
-      customers = await Customer.find().sort({ name: 1 }).limit(50);
-    }
+    const customers = Customer.getAll(query);
 
     res.json(customers);
   } catch (err) {
@@ -28,16 +17,15 @@ router.get('/customers', async (req, res) => {
 });
 
 // Create customer
-router.post('/customers', async (req, res) => {
+router.post('/customers', (req, res) => {
   try {
-    const { name, phone, email, address, notes } = req.body;
+    const { name, phone, email, address, city } = req.body;
 
     if (!name || !phone) {
       return res.status(400).json({ error: 'Name and phone are required' });
     }
 
-    const customer = new Customer({ name, phone, email, address, notes });
-    await customer.save();
+    const customer = Customer.create({ name, phone, email, address, city });
 
     res.status(201).json(customer);
   } catch (err) {
@@ -47,28 +35,25 @@ router.post('/customers', async (req, res) => {
 });
 
 // Get orders (with month filter)
-router.get('/orders', async (req, res) => {
+router.get('/orders', (req, res) => {
   try {
-    const { month } = req.query;
-    let query = {};
+    const { month, customer_id } = req.query;
 
     if (month) {
       // month format: YYYY-MM
       const [year, monthNum] = month.split('-');
-      const startDate = new Date(year, monthNum - 1, 1);
-      const endDate = new Date(year, monthNum, 0, 23, 59, 59);
+      const startDate = new Date(year, monthNum - 1, 1).toISOString();
+      const endDate = new Date(year, monthNum, 0, 23, 59, 59).toISOString();
 
-      query.delivery_date = {
-        $gte: startDate,
-        $lte: endDate
-      };
+      const orders = Order.getByDateRange(startDate, endDate);
+      res.json(orders);
+    } else if (customer_id) {
+      const orders = Order.getAll(customer_id);
+      res.json(orders);
+    } else {
+      const orders = Order.getAll();
+      res.json(orders);
     }
-
-    const orders = await Order.find(query)
-      .populate('customer_id', 'name phone email address')
-      .sort({ delivery_date: 1 });
-
-    res.json(orders);
   } catch (err) {
     console.error('API Error - orders:', err);
     res.status(500).json({ error: 'Error fetching orders' });
@@ -76,27 +61,22 @@ router.get('/orders', async (req, res) => {
 });
 
 // Create order
-router.post('/orders', async (req, res) => {
+router.post('/orders', (req, res) => {
   try {
-    const { customer_id, delivery_date, items, notes, status } = req.body;
+    const { customer_id, delivery_date, delivery_location, items, notes, status } = req.body;
 
-    if (!customer_id || !delivery_date || !items || items.length === 0) {
-      return res.status(400).json({ error: 'Customer, delivery date, and items are required' });
+    if (!customer_id || !delivery_date || !delivery_location || !items || items.length === 0) {
+      return res.status(400).json({ error: 'Customer, delivery date, delivery location, and items are required' });
     }
 
-    const total_amount = items.reduce((sum, item) => sum + (item.qty * item.price), 0);
-
-    const order = new Order({
+    const order = Order.create({
       customer_id,
-      delivery_date: new Date(delivery_date),
+      delivery_date,
+      delivery_location,
       items,
-      total_amount,
       status: status || 'pending',
       notes
     });
-
-    await order.save();
-    await order.populate('customer_id', 'name phone email address');
 
     res.status(201).json(order);
   } catch (err) {
@@ -106,10 +86,9 @@ router.post('/orders', async (req, res) => {
 });
 
 // Get single order
-router.get('/orders/:id', async (req, res) => {
+router.get('/orders/:id', (req, res) => {
   try {
-    const order = await Order.findById(req.params.id)
-      .populate('customer_id', 'name phone email address');
+    const order = Order.getById(req.params.id);
 
     if (!order) {
       return res.status(404).json({ error: 'Order not found' });

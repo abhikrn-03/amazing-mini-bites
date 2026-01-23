@@ -1,22 +1,10 @@
 const Customer = require('../models/Customer');
 
 // Get all customers with optional search
-exports.listCustomers = async (req, res) => {
+exports.listCustomers = (req, res) => {
   try {
     const query = req.query.query || '';
-    let customers;
-
-    if (query) {
-      // Simple substring search on name and phone
-      customers = await Customer.find({
-        $or: [
-          { name: { $regex: query, $options: 'i' } },
-          { phone: { $regex: query, $options: 'i' } }
-        ]
-      }).sort({ name: 1 });
-    } else {
-      customers = await Customer.find().sort({ name: 1 });
-    }
+    const customers = Customer.getAll(query);
 
     res.render('customers/list', {
       title: 'Customers',
@@ -35,9 +23,9 @@ exports.newCustomerForm = (req, res) => {
 };
 
 // Create new customer
-exports.createCustomer = async (req, res) => {
+exports.createCustomer = (req, res) => {
   try {
-    const { name, phone, email, address, notes, date_labels, date_values } = req.body;
+    const { name, phone, email, address, city, date_occasions, date_values } = req.body;
 
     // Basic validation
     if (!name || !phone) {
@@ -46,30 +34,29 @@ exports.createCustomer = async (req, res) => {
 
     // Process important dates
     const important_dates = [];
-    if (date_labels && date_values) {
-      const labels = Array.isArray(date_labels) ? date_labels : [date_labels];
+    if (date_occasions && date_values) {
+      const occasions = Array.isArray(date_occasions) ? date_occasions : [date_occasions];
       const values = Array.isArray(date_values) ? date_values : [date_values];
       
-      for (let i = 0; i < labels.length; i++) {
-        if (labels[i] && values[i]) {
+      for (let i = 0; i < occasions.length; i++) {
+        if (occasions[i] && values[i]) {
           important_dates.push({
-            label: labels[i],
-            date: new Date(values[i])
+            occasion: occasions[i],
+            date: values[i]
           });
         }
       }
     }
 
-    const customer = new Customer({
+    const customer = Customer.create({
       name,
       phone,
       email,
       address,
-      notes,
+      city,
       important_dates
     });
 
-    await customer.save();
     console.log('✅ Customer created:', customer.name);
     res.redirect('/customers');
   } catch (err) {
@@ -79,9 +66,9 @@ exports.createCustomer = async (req, res) => {
 };
 
 // View customer details
-exports.viewCustomer = async (req, res) => {
+exports.viewCustomer = (req, res) => {
   try {
-    const customer = await Customer.findById(req.params.id);
+    const customer = Customer.getById(req.params.id);
     if (!customer) {
       return res.status(404).send('Customer not found');
     }
@@ -97,9 +84,9 @@ exports.viewCustomer = async (req, res) => {
 };
 
 // Show edit customer form
-exports.editCustomerForm = async (req, res) => {
+exports.editCustomerForm = (req, res) => {
   try {
-    const customer = await Customer.findById(req.params.id);
+    const customer = Customer.getById(req.params.id);
     if (!customer) {
       return res.status(404).send('Customer not found');
     }
@@ -115,9 +102,9 @@ exports.editCustomerForm = async (req, res) => {
 };
 
 // Update customer
-exports.updateCustomer = async (req, res) => {
+exports.updateCustomer = (req, res) => {
   try {
-    const { name, phone, email, address, notes, date_labels, date_values } = req.body;
+    const { name, phone, email, address, city, date_occasions, date_values } = req.body;
 
     // Basic validation
     if (!name || !phone) {
@@ -126,39 +113,35 @@ exports.updateCustomer = async (req, res) => {
 
     // Process important dates
     const important_dates = [];
-    if (date_labels && date_values) {
-      const labels = Array.isArray(date_labels) ? date_labels : [date_labels];
+    if (date_occasions && date_values) {
+      const occasions = Array.isArray(date_occasions) ? date_occasions : [date_occasions];
       const values = Array.isArray(date_values) ? date_values : [date_values];
       
-      for (let i = 0; i < labels.length; i++) {
-        if (labels[i] && values[i]) {
+      for (let i = 0; i < occasions.length; i++) {
+        if (occasions[i] && values[i]) {
           important_dates.push({
-            label: labels[i],
-            date: new Date(values[i])
+            occasion: occasions[i],
+            date: values[i]
           });
         }
       }
     }
 
-    const customer = await Customer.findByIdAndUpdate(
-      req.params.id,
-      {
-        name,
-        phone,
-        email,
-        address,
-        notes,
-        important_dates
-      },
-      { new: true, runValidators: true }
-    );
+    const customer = Customer.update(req.params.id, {
+      name,
+      phone,
+      email,
+      address,
+      city,
+      important_dates
+    });
 
     if (!customer) {
       return res.status(404).send('Customer not found');
     }
 
     console.log('✅ Customer updated:', customer.name);
-    res.redirect(`/customers/${customer._id}`);
+    res.redirect(`/customers/${customer.id}`);
   } catch (err) {
     console.error('Error updating customer:', err);
     res.status(500).json({ error: 'Error updating customer' });

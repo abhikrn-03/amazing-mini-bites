@@ -35,7 +35,7 @@
         <select id="customer_id" name="customer_id" required>
           <option value="">Select a customer...</option>
           <% customers.forEach(customer => { %>
-            <option value="<%= customer._id %>" <%= selectedCustomer == customer._id ? 'selected' : '' %>>
+            <option value="<%= customer.id %>" <%= selectedCustomer == customer.id ? 'selected' : '' %>>
               <%= customer.name %> - <%= customer.phone %>
             </option>
           <% }); %>
@@ -54,6 +54,17 @@
           type="datetime-local" 
           id="delivery_date" 
           name="delivery_date" 
+          required
+        >
+      </label>
+
+      <label for="delivery_location">
+        Delivery Location *
+        <input 
+          type="text" 
+          id="delivery_location" 
+          name="delivery_location" 
+          placeholder="Home Delivery, Office, etc."
           required
         >
       </label>
@@ -173,7 +184,7 @@
       document.querySelectorAll('.order-item').forEach(item => {
         items.push({
           name: item.querySelector('.item-name').value,
-          qty: parseInt(item.querySelector('.item-qty').value),
+          quantity: parseInt(item.querySelector('.item-qty').value),
           price: parseFloat(item.querySelector('.item-price').value)
         });
       });

@@ -2,11 +2,9 @@ const Order = require('../models/Order');
 const Customer = require('../models/Customer');
 
 // List all orders
-exports.listOrders = async (req, res) => {
+exports.listOrders = (req, res) => {
   try {
-    const orders = await Order.find()
-      .populate('customer_id', 'name phone')
-      .sort({ delivery_date: 1 });
+    const orders = Order.getAll();
 
     res.render('orders/list', {
       title: 'Orders',
@@ -19,9 +17,9 @@ exports.listOrders = async (req, res) => {
 };
 
 // Show new order form
-exports.newOrderForm = async (req, res) => {
+exports.newOrderForm = (req, res) => {
   try {
-    const customers = await Customer.find().sort({ name: 1 });
+    const customers = Customer.getAll();
     const selectedCustomer = req.query.customer || '';
 
     res.render('orders/new', {
@@ -36,32 +34,28 @@ exports.newOrderForm = async (req, res) => {
 };
 
 // Create new order
-exports.createOrder = async (req, res) => {
+exports.createOrder = (req, res) => {
   try {
-    const { customer_id, delivery_date, items, notes, status } = req.body;
+    const { customer_id, delivery_date, delivery_location, items, notes, status } = req.body;
 
     // Validate required fields
-    if (!customer_id || !delivery_date || !items || items.length === 0) {
-      return res.status(400).json({ error: 'Customer, delivery date, and at least one item are required' });
+    if (!customer_id || !delivery_date || !delivery_location || !items || items.length === 0) {
+      return res.status(400).json({ error: 'Customer, delivery date, delivery location, and at least one item are required' });
     }
 
-    // Calculate total
+    // Parse items
     const parsedItems = JSON.parse(items);
-    const total_amount = parsedItems.reduce((sum, item) => {
-      return sum + (item.qty * item.price);
-    }, 0);
 
-    const order = new Order({
+    const order = Order.create({
       customer_id,
-      delivery_date: new Date(delivery_date),
+      delivery_date,
+      delivery_location,
       items: parsedItems,
-      total_amount,
       status: status || 'pending',
       notes
     });
 
-    await order.save();
-    console.log('✅ Order created:', order._id);
+    console.log('✅ Order created:', order.id);
     res.redirect('/orders');
   } catch (err) {
     console.error('Error creating order:', err);
@@ -70,15 +64,15 @@ exports.createOrder = async (req, res) => {
 };
 
 // View order details
-exports.viewOrder = async (req, res) => {
+exports.viewOrder = (req, res) => {
   try {
-    const order = await Order.findById(req.params.id).populate('customer_id');
+    const order = Order.getById(req.params.id);
     if (!order) {
       return res.status(404).send('Order not found');
     }
 
     res.render('orders/view', {
-      title: `Order #${order._id.toString().slice(-6)}`,
+      title: `Order #${order.id}`,
       order
     });
   } catch (err) {
@@ -88,14 +82,10 @@ exports.viewOrder = async (req, res) => {
 };
 
 // Update order status
-exports.updateOrderStatus = async (req, res) => {
+exports.updateOrderStatus = (req, res) => {
   try {
     const { status } = req.body;
-    const order = await Order.findByIdAndUpdate(
-      req.params.id,
-      { status },
-      { new: true }
-    );
+    const order = Order.updateStatus(req.params.id, status);
 
     if (!order) {
       return res.status(404).json({ error: 'Order not found' });
@@ -109,14 +99,14 @@ exports.updateOrderStatus = async (req, res) => {
 };
 
 // Show edit order form
-exports.editOrderForm = async (req, res) => {
+exports.editOrderForm = (req, res) => {
   try {
-    const order = await Order.findById(req.params.id).populate('customer_id');
+    const order = Order.getById(req.params.id);
     if (!order) {
       return res.status(404).send('Order not found');
     }
 
-    const customers = await Customer.find().sort({ name: 1 });
+    const customers = Customer.getAll();
 
     res.render('orders/edit', {
       title: 'Edit Order',
@@ -130,40 +120,33 @@ exports.editOrderForm = async (req, res) => {
 };
 
 // Update order
-exports.updateOrder = async (req, res) => {
+exports.updateOrder = (req, res) => {
   try {
-    const { customer_id, delivery_date, items, notes, status } = req.body;
+    const { customer_id, delivery_date, delivery_location, items, notes, status } = req.body;
 
     // Validate required fields
-    if (!customer_id || !delivery_date || !items || items.length === 0) {
-      return res.status(400).json({ error: 'Customer, delivery date, and at least one item are required' });
+    if (!customer_id || !delivery_date || !delivery_location || !items || items.length === 0) {
+      return res.status(400).json({ error: 'Customer, delivery date, delivery location, and at least one item are required' });
     }
 
-    // Calculate total
+    // Parse items
     const parsedItems = JSON.parse(items);
-    const total_amount = parsedItems.reduce((sum, item) => {
-      return sum + (item.qty * item.price);
-    }, 0);
 
-    const order = await Order.findByIdAndUpdate(
-      req.params.id,
-      {
-        customer_id,
-        delivery_date: new Date(delivery_date),
-        items: parsedItems,
-        total_amount,
-        status: status || 'pending',
-        notes
-      },
-      { new: true, runValidators: true }
-    );
+    const order = Order.update(req.params.id, {
+      customer_id,
+      delivery_date,
+      delivery_location,
+      items: parsedItems,
+      status: status || 'pending',
+      notes
+    });
 
     if (!order) {
       return res.status(404).send('Order not found');
     }
 
-    console.log('✅ Order updated:', order._id);
-    res.redirect(`/orders/${order._id}`);
+    console.log('✅ Order updated:', order.id);
+    res.redirect(`/orders/${order.id}`);
   } catch (err) {
     console.error('Error updating order:', err);
     res.status(500).json({ error: 'Error updating order' });
@@ -171,7 +154,7 @@ exports.updateOrder = async (req, res) => {
 };
 
 // Update order cost
-exports.updateOrderCost = async (req, res) => {
+exports.updateOrderCost = (req, res) => {
   try {
     const { cost_amount } = req.body;
     
@@ -179,14 +162,11 @@ exports.updateOrderCost = async (req, res) => {
       return res.status(400).json({ error: 'Valid cost amount is required' });
     }
 
-    const order = await Order.findById(req.params.id);
+    const order = Order.updateCost(req.params.id, parseFloat(cost_amount));
+    
     if (!order) {
       return res.status(404).json({ error: 'Order not found' });
     }
-
-    order.cost_amount = parseFloat(cost_amount);
-    order.profit_amount = order.total_amount - order.cost_amount;
-    await order.save();
 
     res.json({ 
       success: true, 

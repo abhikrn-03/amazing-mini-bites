@@ -1,7 +1,7 @@
-const Order = require('../models/Order');
+const { db } = require('../models/database');
 
 // View reports page
-exports.viewReports = async (req, res) => {
+exports.viewReports = (req, res) => {
   try {
     const period = req.query.period || 'month';
     const currentDate = new Date();
@@ -38,29 +38,23 @@ exports.viewReports = async (req, res) => {
         break;
     }
 
-    // Get summary statistics
-    const summary = await Order.aggregate([
-      {
-        $match: {
-          delivery_date: { $gte: startDate, $lte: endDate },
-          status: { $ne: 'cancelled' }
-        }
-      },
-      {
-        $group: {
-          _id: null,
-          totalRevenue: { $sum: '$total_amount' },
-          totalCost: { $sum: { $ifNull: ['$cost_amount', 0] } },
-          totalProfit: { $sum: { $ifNull: ['$profit_amount', 0] } },
-          orderCount: { $sum: 1 },
-          ordersWithCost: {
-            $sum: { $cond: [{ $ne: ['$cost_amount', null] }, 1, 0] }
-          }
-        }
-      }
-    ]);
+    const startDateStr = startDate.toISOString();
+    const endDateStr = endDate.toISOString();
 
-    const stats = summary.length > 0 ? summary[0] : {
+    // Get summary statistics
+    const summaryResult = db.prepare(`
+      SELECT 
+        COUNT(*) as orderCount,
+        COALESCE(SUM(total_amount), 0) as totalRevenue,
+        COALESCE(SUM(cost_amount), 0) as totalCost,
+        COALESCE(SUM(profit_amount), 0) as totalProfit,
+        SUM(CASE WHEN cost_amount IS NOT NULL THEN 1 ELSE 0 END) as ordersWithCost
+      FROM orders
+      WHERE delivery_date >= ? AND delivery_date <= ?
+      AND status != 'cancelled'
+    `).get(startDateStr, endDateStr);
+
+    const stats = summaryResult || {
       totalRevenue: 0,
       totalCost: 0,
       totalProfit: 0,
@@ -74,37 +68,27 @@ exports.viewReports = async (req, res) => {
       : 0;
 
     // Get time-series data for charts
-    let groupFormat, sortField;
+    let dateFormat;
     
     if (period === 'year') {
-      groupFormat = '%Y-%m';
-      sortField = { _id: 1 };
-    } else if (period === 'week') {
-      groupFormat = '%Y-%m-%d';
-      sortField = { _id: 1 };
+      dateFormat = '%Y-%m';
     } else {
-      groupFormat = '%Y-%m-%d';
-      sortField = { _id: 1 };
+      dateFormat = '%Y-%m-%d';
     }
 
-    const timeSeriesData = await Order.aggregate([
-      {
-        $match: {
-          delivery_date: { $gte: startDate, $lte: endDate },
-          status: { $ne: 'cancelled' }
-        }
-      },
-      {
-        $group: {
-          _id: { $dateToString: { format: groupFormat, date: '$delivery_date' } },
-          revenue: { $sum: '$total_amount' },
-          cost: { $sum: { $ifNull: ['$cost_amount', 0] } },
-          profit: { $sum: { $ifNull: ['$profit_amount', 0] } },
-          orders: { $sum: 1 }
-        }
-      },
-      { $sort: sortField }
-    ]);
+    const timeSeriesData = db.prepare(`
+      SELECT 
+        strftime('${dateFormat}', delivery_date) as _id,
+        SUM(total_amount) as revenue,
+        COALESCE(SUM(cost_amount), 0) as cost,
+        COALESCE(SUM(profit_amount), 0) as profit,
+        COUNT(*) as orders
+      FROM orders
+      WHERE delivery_date >= ? AND delivery_date <= ?
+      AND status != 'cancelled'
+      GROUP BY strftime('${dateFormat}', delivery_date)
+      ORDER BY _id ASC
+    `).all(startDateStr, endDateStr);
 
     res.render('reports/index', {
       title: 'Financial Reports',
@@ -121,7 +105,7 @@ exports.viewReports = async (req, res) => {
 };
 
 // Get custom date range report
-exports.getCustomReport = async (req, res) => {
+exports.getCustomReport = (req, res) => {
   try {
     const { startDate, endDate } = req.query;
     
@@ -129,31 +113,23 @@ exports.getCustomReport = async (req, res) => {
       return res.status(400).json({ error: 'Start and end dates are required' });
     }
 
-    const start = new Date(startDate);
-    const end = new Date(endDate);
+    const start = new Date(startDate).toISOString();
+    const end = new Date(endDate).toISOString();
 
-    const summary = await Order.aggregate([
-      {
-        $match: {
-          delivery_date: { $gte: start, $lte: end },
-          status: { $ne: 'cancelled' }
-        }
-      },
-      {
-        $group: {
-          _id: null,
-          totalRevenue: { $sum: '$total_amount' },
-          totalCost: { $sum: { $ifNull: ['$cost_amount', 0] } },
-          totalProfit: { $sum: { $ifNull: ['$profit_amount', 0] } },
-          orderCount: { $sum: 1 },
-          ordersWithCost: {
-            $sum: { $cond: [{ $ne: ['$cost_amount', null] }, 1, 0] }
-          }
-        }
-      }
-    ]);
+    // Get summary statistics
+    const summaryResult = db.prepare(`
+      SELECT 
+        COUNT(*) as orderCount,
+        COALESCE(SUM(total_amount), 0) as totalRevenue,
+        COALESCE(SUM(cost_amount), 0) as totalCost,
+        COALESCE(SUM(profit_amount), 0) as totalProfit,
+        SUM(CASE WHEN cost_amount IS NOT NULL THEN 1 ELSE 0 END) as ordersWithCost
+      FROM orders
+      WHERE delivery_date >= ? AND delivery_date <= ?
+      AND status != 'cancelled'
+    `).get(start, end);
 
-    const stats = summary.length > 0 ? summary[0] : {
+    const stats = summaryResult || {
       totalRevenue: 0,
       totalCost: 0,
       totalProfit: 0,
@@ -165,24 +141,19 @@ exports.getCustomReport = async (req, res) => {
       ? ((stats.totalProfit / stats.totalRevenue) * 100).toFixed(2)
       : 0;
 
-    const timeSeriesData = await Order.aggregate([
-      {
-        $match: {
-          delivery_date: { $gte: start, $lte: end },
-          status: { $ne: 'cancelled' }
-        }
-      },
-      {
-        $group: {
-          _id: { $dateToString: { format: '%Y-%m-%d', date: '$delivery_date' } },
-          revenue: { $sum: '$total_amount' },
-          cost: { $sum: { $ifNull: ['$cost_amount', 0] } },
-          profit: { $sum: { $ifNull: ['$profit_amount', 0] } },
-          orders: { $sum: 1 }
-        }
-      },
-      { $sort: { _id: 1 } }
-    ]);
+    const timeSeriesData = db.prepare(`
+      SELECT 
+        strftime('%Y-%m-%d', delivery_date) as _id,
+        SUM(total_amount) as revenue,
+        COALESCE(SUM(cost_amount), 0) as cost,
+        COALESCE(SUM(profit_amount), 0) as profit,
+        COUNT(*) as orders
+      FROM orders
+      WHERE delivery_date >= ? AND delivery_date <= ?
+      AND status != 'cancelled'
+      GROUP BY strftime('%Y-%m-%d', delivery_date)
+      ORDER BY _id ASC
+    `).all(start, end);
 
     res.json({
       stats,

@@ -59,9 +59,9 @@
             %>
               <tr>
                 <td>
-                  <a href="/orders/<%= order._id %>" class="order-id-link">#<%= order._id.toString().slice(-6) %></a>
+                  <a href="/orders/<%= order.id %>" class="order-id-link">#<%= order.id %></a>
                 </td>
-                <td><%= order.customer_id.name %></td>
+                <td><%= order.customer_name %></td>
                 <td><%= formattedDate %></td>
                 <td>₹<%= order.total_amount.toFixed(2) %></td>
                 <td>

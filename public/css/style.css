@@ -41,6 +41,23 @@ main.container {
   background-color: #F0EFE9 !important;
 }
 
+/* Form inputs - light background for readability */
+input:not([type="submit"]):not([type="button"]):not([type="radio"]):not([type="checkbox"]),
+select,
+textarea {
+  background-color: #FFFFFF !important;
+  color: #333333 !important;
+  border: 1px solid #D0D0D0 !important;
+}
+
+input:not([type="submit"]):not([type="button"]):not([type="radio"]):not([type="checkbox"]):focus,
+select:focus,
+textarea:focus {
+  background-color: #FFFFFF !important;
+  border-color: var(--baby-pink) !important;
+  color: #333333 !important;
+}
+
 /* Button overrides */
 button,
 a[role="button"],
@@ -283,6 +300,17 @@ h1, h2, h3, h4, h5, h6 {
 .mobile-form select {
   min-height: 44px;
   font-size: 16px; /* Prevents zoom on iOS */
+  background-color: #FFFFFF !important;
+  color: #333333 !important;
+  border: 1px solid #D0D0D0 !important;
+}
+
+.mobile-form input:focus,
+.mobile-form textarea:focus,
+.mobile-form select:focus {
+  background-color: #FFFFFF !important;
+  border-color: var(--baby-pink) !important;
+  color: #333333 !important;
 }
 
 .mobile-form textarea {

@@ -29,7 +29,7 @@
   <main class="container">
     <h1>Edit Customer</h1>
 
-    <form method="POST" action="/customers/<%= customer._id %>" class="mobile-form">
+    <form method="POST" action="/customers/<%= customer.id %>" class="mobile-form">
       <label for="name">
         Name *
         <input 
@@ -93,14 +93,14 @@
             <% customer.important_dates.forEach((dateEntry, index) => { %>
               <div class="important-date-entry">
                 <div class="grid">
-                  <label for="date_label_<%= index %>">
-                    Label
+                  <label for="date_occasion_<%= index %>">
+                    Occasion
                     <input 
                       type="text" 
-                      id="date_label_<%= index %>" 
-                      name="date_labels[]" 
+                      id="date_occasion_<%= index %>" 
+                      name="date_occasions[]" 
                       placeholder="e.g., Birthday, Anniversary"
-                      value="<%= dateEntry.label %>"
+                      value="<%= dateEntry.occasion %>"
                     >
                   </label>
                   <label for="date_value_<%= index %>">
@@ -121,12 +121,12 @@
           <% } else { %>
             <div class="important-date-entry">
               <div class="grid">
-                <label for="date_label_0">
-                  Label
+                <label for="date_occasion_0">
+                  Occasion
                   <input 
                     type="text" 
-                    id="date_label_0" 
-                    name="date_labels[]" 
+                    id="date_occasion_0" 
+                    name="date_occasions[]" 
                     placeholder="e.g., Birthday, Anniversary"
                   >
                 </label>
@@ -147,7 +147,7 @@
 
       <div class="form-actions">
         <button type="submit" class="save-button">Update Customer</button>
-        <a href="/customers/<%= customer._id %>" role="button" class="secondary">Cancel</a>
+        <a href="/customers/<%= customer.id %>" role="button" class="secondary">Cancel</a>
       </div>
     </form>
   </main>
@@ -166,12 +166,12 @@
       newEntry.className = 'important-date-entry';
       newEntry.innerHTML = `
         <div class="grid">
-          <label for="date_label_${dateFieldCount}">
-            Label
+          <label for="date_occasion_${dateFieldCount}">
+            Occasion
             <input 
               type="text" 
-              id="date_label_${dateFieldCount}" 
-              name="date_labels[]" 
+              id="date_occasion_${dateFieldCount}" 
+              name="date_occasions[]" 
               placeholder="e.g., Birthday, Anniversary"
             >
           </label>
